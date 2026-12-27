@@ -13,12 +13,16 @@ router.get('/', (req, res) => {
 
 router.put('/', (req, res) => {
   const upsert = db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)');
-  const updateAll = db.transaction((data) => {
-    for (const [k, v] of Object.entries(data)) {
-      upsert.run(k, v);
+  db.exec('BEGIN');
+  try {
+    for (const [k, v] of Object.entries(req.body)) {
+      upsert.run(k, String(v));
     }
-  });
-  updateAll(req.body);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    return res.status(500).json({ error: err.message });
+  }
   res.json({ ok: true });
 });
 

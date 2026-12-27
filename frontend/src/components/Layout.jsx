@@ -6,6 +6,7 @@ const nav = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/invoices', label: 'Rechnungen' },
   { to: '/clients', label: 'Kunden' },
+  { to: '/products', label: 'Produkte' },
   { to: '/settings', label: 'Einstellungen' },
 ];
 

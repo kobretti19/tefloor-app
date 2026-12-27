@@ -13,6 +13,16 @@ db.exec('PRAGMA journal_mode = WAL');
 db.exec('PRAGMA foreign_keys = ON');
 
 db.exec(`
+  CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    unit TEXT DEFAULT 'm²',
+    unit_price REAL DEFAULT 0,
+    category TEXT DEFAULT 'In Regie',
+    created_at TEXT DEFAULT (datetime('now'))
+  );
+
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
@@ -83,5 +93,8 @@ const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VA
 for (const [k, v] of Object.entries(defaults)) {
   insertSetting.run(k, v);
 }
+
+try { db.exec("ALTER TABLE invoices ADD COLUMN object_description TEXT DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE invoices ADD COLUMN rabatt REAL DEFAULT 0"); } catch {}
 
 module.exports = db;

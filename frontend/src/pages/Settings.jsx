@@ -72,6 +72,11 @@ export default function Settings() {
           </div>
         </div>
 
+        <div>
+          <label className="block text-xs font-medium text-gray-500 mb-1">Verantwortlicher</label>
+          <input type="text" value={form.company_responsible || ''} onChange={e => set('company_responsible', e.target.value)} placeholder="Slavisa Tejic" className={inputCls} />
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium text-gray-500 mb-1">IBAN</label>

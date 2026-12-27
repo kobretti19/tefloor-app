@@ -11,6 +11,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/clients', require('./routes/clients'));
 app.use('/api/invoices', require('./routes/invoices'));
 app.use('/api/settings', require('./routes/settings'));
+app.use('/api/products', require('./routes/products'));
 
 // serve built frontend in production
 const frontendDist = path.join(__dirname, '../../frontend/dist');

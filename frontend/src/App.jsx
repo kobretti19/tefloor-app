@@ -5,6 +5,7 @@ import Invoices from './pages/Invoices';
 import InvoiceForm from './pages/InvoiceForm';
 import InvoiceDetail from './pages/InvoiceDetail';
 import Clients from './pages/Clients';
+import Products from './pages/Products';
 import Settings from './pages/Settings';
 import Layout from './components/Layout';
 
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="invoices/:id/edit" element={<InvoiceForm />} />
           <Route path="invoices/:id" element={<InvoiceDetail />} />
           <Route path="clients" element={<Clients />} />
+          <Route path="products" element={<Products />} />
           <Route path="settings" element={<Settings />} />
         </Route>
       </Routes>

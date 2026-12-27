@@ -47,7 +47,7 @@ router.post('/', (req, res) => {
   const {
     type = 'Rechnung', client_id, client_name, client_address, client_postal_code, client_city,
     date, due_date, items = [], notes, payment_terms, status = 'Entwurf',
-    subtotal = 0, vat_rate = 8.1, vat_amount = 0, total = 0
+    subtotal = 0, vat_rate = 8.1, vat_amount = 0, total = 0, object_description = '', rabatt = 0
   } = req.body;
 
   if (!client_name || !date) return res.status(400).json({ error: 'Kundenname und Datum erforderlich' });
@@ -56,12 +56,12 @@ router.post('/', (req, res) => {
   const result = db.prepare(`
     INSERT INTO invoices
       (invoice_number, type, client_id, client_name, client_address, client_postal_code, client_city,
-       date, due_date, items, notes, payment_terms, status, subtotal, vat_rate, vat_amount, total)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+       date, due_date, items, notes, payment_terms, status, subtotal, vat_rate, vat_amount, total, object_description, rabatt)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).run(
     invoice_number, type, client_id || null, client_name, client_address || '', client_postal_code || '', client_city || '',
     date, due_date || null, JSON.stringify(items), notes || '', payment_terms || '30 Tage netto',
-    status, subtotal, vat_rate, vat_amount, total
+    status, subtotal, vat_rate, vat_amount, total, object_description, rabatt || 0
   );
   res.status(201).json({ id: result.lastInsertRowid, invoice_number });
 });
@@ -70,18 +70,18 @@ router.put('/:id', (req, res) => {
   const {
     type, client_id, client_name, client_address, client_postal_code, client_city,
     date, due_date, items, notes, payment_terms, status,
-    subtotal, vat_rate, vat_amount, total
+    subtotal, vat_rate, vat_amount, total, object_description = '', rabatt = 0
   } = req.body;
   db.prepare(`
     UPDATE invoices SET
       type=?, client_id=?, client_name=?, client_address=?, client_postal_code=?, client_city=?,
       date=?, due_date=?, items=?, notes=?, payment_terms=?, status=?,
-      subtotal=?, vat_rate=?, vat_amount=?, total=?, updated_at=datetime('now')
+      subtotal=?, vat_rate=?, vat_amount=?, total=?, object_description=?, rabatt=?, updated_at=datetime('now')
     WHERE id=?
   `).run(
     type, client_id || null, client_name, client_address, client_postal_code, client_city,
     date, due_date, JSON.stringify(items || []), notes, payment_terms, status,
-    subtotal, vat_rate, vat_amount, total, req.params.id
+    subtotal, vat_rate, vat_amount, total, object_description, rabatt || 0, req.params.id
   );
   res.json({ ok: true });
 });

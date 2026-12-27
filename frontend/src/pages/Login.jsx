@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
+import logo from '../logo';
 
 export default function Login() {
   const [form, setForm] = useState({ username: '', password: '' });
@@ -24,11 +25,11 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-700 flex items-center justify-center">
+    <div className="min-h-screen bg-gray-900 flex items-center justify-center">
       <div className="bg-white rounded-2xl shadow-2xl p-10 w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-brand-700">MS Domino</h1>
-          <p className="text-gray-500 text-sm mt-1">Rechnungsverwaltung</p>
+          <img src={logo} alt="Tefloor" className="h-14 w-auto mx-auto mb-3" />
+          <p className="text-gray-500 text-sm">Rechnungsverwaltung</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
@@ -55,7 +56,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-60"
+            className="w-full bg-gray-900 hover:bg-gray-800 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-60"
           >
             {loading ? 'Laden…' : 'Anmelden'}
           </button>
