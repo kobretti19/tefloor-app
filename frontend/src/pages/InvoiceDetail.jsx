@@ -430,7 +430,9 @@ export default function InvoiceDetail() {
       {/* Toolbar */}
       <div className="no-print bg-white rounded-xl shadow p-4 space-y-3">
         {/* Back */}
-        <Link to="/invoices" className="text-gray-500 hover:text-gray-700 text-sm">← Zurück</Link>
+        <Link to="/invoices" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded px-3 py-1.5 hover:bg-gray-50 transition-colors">
+          ← Zurück
+        </Link>
 
         {/* Action buttons — 2-col grid on mobile, row on desktop */}
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
