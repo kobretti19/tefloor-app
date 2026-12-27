@@ -117,7 +117,8 @@ export default function Invoices() {
               {invoices.map((inv, idx) => (
                 <tr
                   key={inv.id}
-                  className={`border-b border-gray-100 hover:bg-gray-50 ${idx % 2 === 0 ? '' : 'bg-gray-50/40'}`}
+                  onClick={() => navigate(`/invoices/${inv.id}`)}
+                  className={`border-b border-gray-100 hover:bg-blue-50/40 cursor-pointer ${idx % 2 === 0 ? '' : 'bg-gray-50/40'}`}
                 >
                   <td className="px-4 py-3">
                     <Link to={`/invoices/${inv.id}`} className="text-gray-800 hover:underline font-medium text-xs">
@@ -143,7 +144,7 @@ export default function Invoices() {
                       </select>
                     </div>
                   </td>
-                  <td className="px-4 py-3 hidden sm:table-cell">
+                  <td className="px-4 py-3 hidden sm:table-cell" onClick={e => e.stopPropagation()}>
                     <div className="flex gap-3 justify-end">
                       <button onClick={() => navigate(`/invoices/${inv.id}/edit`)} className="text-gray-400 hover:text-gray-700 text-xs">Bearbeiten</button>
                       <button onClick={() => deleteInv(inv.id, inv.invoice_number)} className="text-gray-400 hover:text-red-600 text-xs">Löschen</button>
