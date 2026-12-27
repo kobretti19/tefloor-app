@@ -317,8 +317,8 @@ function PrintView({ inv, settings }) {
         {inv.notes && <p className="text-gray-600 text-xs sm:text-sm mt-2 sm:mt-3 whitespace-pre-line">{inv.notes}</p>}
       </div>
 
-      {/* ── SWISS QR BILL ── */}
-      {settings.company_iban && (
+      {/* ── SWISS QR BILL — only on sent (unpaid) Rechnungen ── */}
+      {settings.company_iban && inv.type === 'Rechnung' && inv.status === 'Gesendet' && (
         <div style={{ breakInside: 'avoid', pageBreakInside: 'avoid' }}>
           <SwissQRBill inv={inv} settings={settings} />
         </div>
@@ -409,47 +409,99 @@ export default function InvoiceDetail() {
 
   if (!inv) return <div className="text-gray-400 py-20 text-center">Laden…</div>;
 
+  // Steps only for Rechnung; Offerte has simpler flow
+  const isRechnung = inv.type === 'Rechnung';
+  const STEPS = isRechnung
+    ? [
+        { key: 'Entwurf',  label: 'Entwurf',  hint: 'Noch nicht gesendet' },
+        { key: 'Gesendet', label: 'Gesendet', hint: 'QR-Rechnung aktiv' },
+        { key: 'Bezahlt',  label: 'Bezahlt',  hint: 'Abgeschlossen' },
+      ]
+    : [
+        { key: 'Entwurf',  label: 'Entwurf',  hint: 'In Bearbeitung' },
+        { key: 'Gesendet', label: 'Gesendet', hint: 'An Kunde gesendet' },
+        { key: 'Bezahlt',  label: 'Angenommen', hint: 'Offerte akzeptiert' },
+      ];
+  const stepKeys = STEPS.map(s => s.key);
+  const currentStepIdx = stepKeys.indexOf(inv.status);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Toolbar */}
-      <div className="no-print space-y-2">
-        <div className="flex items-center gap-2">
+      <div className="no-print bg-white rounded-xl shadow p-4 space-y-3">
+        {/* Back + actions row */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link to="/invoices" className="text-gray-500 hover:text-gray-700 text-sm">← Zurück</Link>
-          <span className="text-gray-300">|</span>
-          <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[inv.status] || 'bg-gray-100 text-gray-600'}`}>{inv.status}</span>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={handlePrint} className="border border-gray-300 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-50">
+              Drucken
+            </button>
+            <button
+              onClick={downloadPDF}
+              disabled={downloading}
+              className="border border-gray-300 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-60 flex items-center gap-1.5"
+            >
+              {downloading
+                ? <><span className="inline-block w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span> PDF…</>
+                : <>↓ PDF</>}
+            </button>
+            <Link to={`/invoices/${id}/edit`} className="bg-gray-800 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-gray-900">
+              Bearbeiten
+            </Link>
+            <button onClick={deleteInv} className="border border-red-200 text-red-600 px-3 py-1.5 rounded-lg text-sm hover:bg-red-50">
+              Löschen
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={inv.status}
-            onChange={e => changeStatus(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
-          >
-            <option>Entwurf</option>
-            <option>Gesendet</option>
-            <option>Bezahlt</option>
-            <option>Storniert</option>
-          </select>
-          <button onClick={handlePrint} className="border border-gray-300 px-4 py-1.5 rounded-lg text-sm hover:bg-gray-50">
-            Drucken
-          </button>
-          <button
-            onClick={downloadPDF}
-            disabled={downloading}
-            className="border border-gray-300 px-4 py-1.5 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-60 flex items-center gap-1.5"
-          >
-            {downloading ? (
-              <><span className="inline-block w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span> PDF…</>
-            ) : (
-              <>↓ PDF</>
-            )}
-          </button>
-          <Link to={`/invoices/${id}/edit`} className="bg-gray-800 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-gray-900">
-            Bearbeiten
-          </Link>
-          <button onClick={deleteInv} className="border border-red-200 text-red-600 px-4 py-1.5 rounded-lg text-sm hover:bg-red-50">
-            Löschen
-          </button>
+
+        {/* Status stepper */}
+        <div className="flex items-center gap-1 flex-wrap">
+          {STEPS.map((step, i) => {
+            const done = i < currentStepIdx;
+            const active = i === currentStepIdx;
+            const future = i > currentStepIdx;
+            return (
+              <div key={step.key} className="flex items-center gap-1">
+                <button
+                  onClick={() => changeStatus(step.key)}
+                  title={step.hint}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                    active  ? 'bg-gray-800 text-white border-gray-800 shadow-sm' :
+                    done    ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100' :
+                              'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100 hover:text-gray-600'
+                  }`}
+                >
+                  {done && <span className="mr-1">✓</span>}
+                  {step.label}
+                </button>
+                {i < STEPS.length - 1 && (
+                  <span className="text-gray-300 text-xs">→</span>
+                )}
+              </div>
+            );
+          })}
+          {/* Storniert as separate action */}
+          {inv.status !== 'Storniert' && (
+            <button
+              onClick={() => changeStatus('Storniert')}
+              className="ml-2 text-xs text-red-400 hover:text-red-600 underline"
+            >
+              Stornieren
+            </button>
+          )}
+          {inv.status === 'Storniert' && (
+            <span className="ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 border border-red-200">
+              Storniert
+            </span>
+          )}
+          {/* QR hint */}
+          {isRechnung && inv.status === 'Gesendet' && (
+            <span className="ml-2 text-xs text-blue-500 bg-blue-50 px-2 py-1 rounded-full border border-blue-100">
+              QR-Rechnung aktiv
+            </span>
+          )}
         </div>
+        <p className="text-xs text-gray-400">Schritt anklicken zum Ändern — auch rückwärts möglich</p>
       </div>
 
       {/* Print content */}

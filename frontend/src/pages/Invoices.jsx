@@ -9,11 +9,11 @@ function fmt(n) {
   return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' }).format(n || 0);
 }
 
-const statusColor = {
-  Bezahlt: 'bg-green-100 text-green-700',
-  Gesendet: 'bg-blue-100 text-blue-700',
-  Entwurf: 'bg-gray-100 text-gray-600',
-  Storniert: 'bg-red-100 text-red-600',
+const STATUS_META = {
+  Entwurf:   { color: 'bg-gray-100 text-gray-600 border-gray-200',   icon: '✏️', label: 'Entwurf'   },
+  Gesendet:  { color: 'bg-blue-50 text-blue-700 border-blue-200',    icon: '📤', label: 'Gesendet'  },
+  Bezahlt:   { color: 'bg-green-50 text-green-700 border-green-200', icon: '✓',  label: 'Bezahlt'   },
+  Storniert: { color: 'bg-red-50 text-red-600 border-red-200',       icon: '✕',  label: 'Storniert' },
 };
 
 export default function Invoices() {
@@ -107,12 +107,11 @@ export default function Invoices() {
                   <select
                     value={inv.status}
                     onChange={e => changeStatus(inv, e.target.value)}
-                    className={`px-2 py-0.5 rounded-full text-xs font-medium border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 ${statusColor[inv.status] || 'bg-gray-100 text-gray-600'}`}
+                    className={`px-2 py-1 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 ${STATUS_META[inv.status]?.color || 'bg-gray-100 text-gray-600 border-gray-200'}`}
                   >
-                    <option value="Entwurf">Entwurf</option>
-                    <option value="Gesendet">Gesendet</option>
-                    <option value="Bezahlt">Bezahlt</option>
-                    <option value="Storniert">Storniert</option>
+                    {Object.entries(STATUS_META).map(([key, m]) => (
+                      <option key={key} value={key}>{m.icon} {m.label}</option>
+                    ))}
                   </select>
                 </td>
                 <td className="px-4 py-3 hidden sm:table-cell">
