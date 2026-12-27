@@ -70,10 +70,8 @@ function SwissQRBill({ inv, settings }) {
 
   return (
     <div className="mt-4 print:mt-3 border-t-2 border-dashed border-gray-400 pt-1">
-      {/* Scissors hint */}
-      <div className="text-center text-gray-400 text-xs mb-1 select-none">✂ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─</div>
 
-      <div className="flex border border-gray-300" style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}>
+<div className="flex border border-gray-300" style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}>
 
         {/* ── EMPFANGSSCHEIN (left, narrow) ── */}
         <div className="border-r border-gray-300 p-1.5 flex flex-col" style={{ width: '30%', minWidth: 150, fontSize: 10 }}>
