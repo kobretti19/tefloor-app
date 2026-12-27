@@ -33,52 +33,53 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4 sm:space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
-        <Link to="/invoices/new" className="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">
+        <Link to="/invoices/new" className="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">
           + Neue Rechnung
         </Link>
       </div>
 
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <StatCard label="Rechnungen gesamt" value={stats.total} color="border-brand-500" />
+          <StatCard label="Rechnungen gesamt" value={stats.total} color="border-gray-700" />
           <StatCard label="Bezahlt" value={stats.paid_count} sub={fmt(stats.paid_sum)} color="border-green-500" />
           <StatCard label="Offen" value={stats.open_count} sub={fmt(stats.open_sum)} color="border-yellow-500" />
-          <StatCard label="Umsatz dieses Jahr" value={fmt(stats.revenue_this_year)} color="border-purple-500" />
+          <StatCard label="Umsatz diesen Monat" value={fmt(stats.revenue_this_year)} color="border-purple-500" />
         </div>
       )}
 
       <div className="bg-white rounded-xl shadow">
         <div className="px-6 py-4 border-b flex items-center justify-between">
           <h2 className="font-semibold">Letzte Rechnungen</h2>
-          <Link to="/invoices" className="text-brand-600 text-sm hover:underline">Alle anzeigen</Link>
+          <Link to="/invoices" className="text-gray-800 text-sm hover:underline">Alle anzeigen</Link>
         </div>
+        <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
             <tr>
-              <th className="px-6 py-3 text-left">Nr.</th>
-              <th className="px-6 py-3 text-left">Typ</th>
-              <th className="px-6 py-3 text-left">Kunde</th>
-              <th className="px-6 py-3 text-left">Datum</th>
-              <th className="px-6 py-3 text-right">Betrag</th>
-              <th className="px-6 py-3 text-left">Status</th>
+              <th className="px-4 py-3 text-left">Nr.</th>
+              <th className="px-4 py-3 text-left hidden sm:table-cell">Typ</th>
+              <th className="px-4 py-3 text-left">Kunde</th>
+              <th className="px-4 py-3 text-left hidden md:table-cell">Datum</th>
+              <th className="px-4 py-3 text-right">Betrag</th>
+              <th className="px-4 py-3 text-left">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y">
             {recent.map(inv => (
               <tr key={inv.id} className="hover:bg-gray-50">
-                <td className="px-6 py-3">
-                  <Link to={`/invoices/${inv.id}`} className="text-brand-600 hover:underline font-medium">
+                <td className="px-4 py-3">
+                  <Link to={`/invoices/${inv.id}`} className="text-gray-800 hover:underline font-medium text-xs">
                     {inv.invoice_number}
                   </Link>
                 </td>
-                <td className="px-6 py-3 text-gray-500">{inv.type}</td>
-                <td className="px-6 py-3">{inv.client_name}</td>
-                <td className="px-6 py-3 text-gray-500">{inv.date}</td>
-                <td className="px-6 py-3 text-right font-medium">{fmt(inv.total)}</td>
-                <td className="px-6 py-3">
+                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">{inv.type}</td>
+                <td className="px-4 py-3">{inv.client_name}</td>
+                <td className="px-4 py-3 text-gray-500 hidden md:table-cell">{inv.date}</td>
+                <td className="px-4 py-3 text-right font-medium">{fmt(inv.total)}</td>
+                <td className="px-4 py-3">
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColor[inv.status] || 'bg-gray-100 text-gray-600'}`}>
                     {inv.status}
                   </span>
@@ -90,6 +91,7 @@ export default function Dashboard() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

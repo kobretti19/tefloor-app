@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import api from '../api';
+import logo from '../logo';
 
 function fmt(n) {
   return new Intl.NumberFormat('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0);
@@ -17,11 +18,11 @@ const statusColor = {
 function PrintView({ inv, settings }) {
   if (!inv) return null;
   return (
-    <div className="p-10 max-w-3xl mx-auto font-sans text-sm text-gray-800">
+    <div className="p-3 sm:p-10 max-w-3xl mx-auto font-sans text-xs sm:text-sm text-gray-800">
       {/* Header */}
-      <div className="flex justify-between items-start mb-10">
+      <div className="flex justify-between items-start mb-4 sm:mb-10">
         <div>
-          <h1 className="text-2xl font-bold text-brand-700">{settings.company_name || 'MS Domino'}</h1>
+          <img src={logo} alt="Tefloor" className="h-10 sm:h-16 w-auto mb-1 sm:mb-2" />
           <p className="text-gray-500 text-xs mt-1 whitespace-pre-line">
             {settings.company_address}{settings.company_postal_city ? `\n${settings.company_postal_city}` : ''}
           </p>
@@ -30,7 +31,7 @@ function PrintView({ inv, settings }) {
           {settings.company_uid && <p className="text-gray-500 text-xs">UID: {settings.company_uid}</p>}
         </div>
         <div className="text-right">
-          <p className="text-2xl font-bold text-gray-700">{inv.type}</p>
+          <p className="text-base sm:text-2xl font-bold text-gray-700">{inv.type}</p>
           <p className="text-gray-500 text-xs mt-1">Nr. {inv.invoice_number}</p>
           <p className="text-gray-500 text-xs">Datum: {inv.date}</p>
           {inv.due_date && <p className="text-gray-500 text-xs">Fällig: {inv.due_date}</p>}
@@ -38,7 +39,7 @@ function PrintView({ inv, settings }) {
       </div>
 
       {/* Client */}
-      <div className="mb-10">
+      <div className="mb-4 sm:mb-10">
         <p className="font-semibold">{inv.client_name}</p>
         {inv.client_address && <p className="text-gray-600">{inv.client_address}</p>}
         {(inv.client_postal_code || inv.client_city) && (
@@ -47,48 +48,60 @@ function PrintView({ inv, settings }) {
       </div>
 
       {/* Items */}
-      <table className="w-full mb-6 text-sm">
+      <div className="overflow-x-auto -mx-1">
+      <table className="w-full mb-4 sm:mb-6">
         <thead>
           <tr className="border-b-2 border-gray-300">
-            <th className="pb-2 text-left font-semibold">Beschreibung</th>
-            <th className="pb-2 text-right font-semibold">Menge</th>
-            <th className="pb-2 text-left font-semibold pl-2">Einh.</th>
-            <th className="pb-2 text-right font-semibold">Einzelpreis</th>
-            <th className="pb-2 text-right font-semibold">Betrag</th>
+            <th className="pb-1 sm:pb-2 text-left font-semibold">Beschreibung</th>
+            <th className="pb-1 sm:pb-2 text-right font-semibold">Menge</th>
+            <th className="pb-1 sm:pb-2 text-left font-semibold pl-1 sm:pl-2 hidden sm:table-cell">Einh.</th>
+            <th className="pb-1 sm:pb-2 text-right font-semibold text-xs sm:text-sm">Einzelpreis</th>
+            <th className="pb-1 sm:pb-2 text-right font-semibold text-xs sm:text-sm">Betrag</th>
           </tr>
         </thead>
         <tbody>
           {(inv.items || []).map((item, i) => (
             <tr key={i} className="border-b border-gray-100">
-              <td className="py-2">{item.description}</td>
-              <td className="py-2 text-right">{item.quantity}</td>
-              <td className="py-2 pl-2 text-gray-500">{item.unit}</td>
-              <td className="py-2 text-right">CHF {fmt(item.unit_price)}</td>
-              <td className="py-2 text-right font-medium">
-                CHF {fmt((parseFloat(item.quantity) || 0) * (parseFloat(item.unit_price) || 0))}
+              <td className="py-1 sm:py-2">{item.description}</td>
+              <td className="py-1 sm:py-2 text-right">{item.quantity} <span className="sm:hidden text-gray-400">{item.unit}</span></td>
+              <td className="py-1 sm:py-2 pl-1 sm:pl-2 text-gray-500 hidden sm:table-cell">{item.unit}</td>
+              <td className="py-1 sm:py-2 text-right text-xs sm:text-sm">{fmt(item.unit_price)}</td>
+              <td className="py-1 sm:py-2 text-right font-medium text-xs sm:text-sm">
+                {fmt((parseFloat(item.quantity) || 0) * (parseFloat(item.unit_price) || 0))}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
 
       {/* Totals */}
-      <div className="flex justify-end mb-8">
-        <div className="w-56 space-y-1 text-sm">
+      <div className="flex justify-end mb-4 sm:mb-8">
+        <div className="w-40 sm:w-56 space-y-1 text-xs sm:text-sm">
           <div className="flex justify-between"><span className="text-gray-500">Nettobetrag</span><span>CHF {fmt(inv.subtotal)}</span></div>
           <div className="flex justify-between"><span className="text-gray-500">MwSt. {inv.vat_rate}%</span><span>CHF {fmt(inv.vat_amount)}</span></div>
-          <div className="flex justify-between font-bold text-base border-t pt-2 mt-2">
+          <div className="flex justify-between font-bold text-xs sm:text-base border-t pt-2 mt-2">
             <span>Gesamtbetrag</span><span>CHF {fmt(inv.total)}</span>
           </div>
         </div>
       </div>
 
-      {/* Payment / Notes */}
-      {inv.payment_terms && <p className="text-gray-600 text-xs mb-1">Zahlungsbedingungen: {inv.payment_terms}</p>}
-      {settings.company_iban && <p className="text-gray-600 text-xs mb-1">IBAN: {settings.company_iban}</p>}
-      {inv.notes && <p className="text-gray-600 text-xs mt-3 whitespace-pre-line">{inv.notes}</p>}
+      {/* Payment */}
+      <div className="border-t pt-3 sm:pt-4 mt-3 sm:mt-6 space-y-1">
+        {inv.payment_terms && (
+          <p className="text-gray-500 text-xs sm:text-sm">Zahlungsbedingungen: <span className="text-gray-700">{inv.payment_terms}</span></p>
+        )}
+        {settings.company_iban && (
+          <div className="mt-2 bg-gray-50 border border-gray-200 rounded px-3 sm:px-4 py-2 sm:py-3 inline-block">
+            <p className="text-xs text-gray-500 mb-0.5">Bankverbindung</p>
+            <p className="font-mono font-semibold text-gray-800 tracking-wide text-xs sm:text-base">{settings.company_iban}</p>
+            {settings.company_name && <p className="text-xs text-gray-500 mt-0.5">{settings.company_name}</p>}
+          </div>
+        )}
+        {inv.notes && <p className="text-gray-600 text-xs sm:text-sm mt-2 sm:mt-3 whitespace-pre-line">{inv.notes}</p>}
+      </div>
 
-      <div className="mt-12 text-center text-gray-400 text-xs">
+      <div className="mt-6 sm:mt-12 text-center text-gray-400 text-xs">
         {settings.company_name} · {settings.company_address} · {settings.company_postal_city}
       </div>
     </div>
@@ -125,15 +138,17 @@ export default function InvoiceDetail() {
   return (
     <div className="space-y-6">
       {/* Toolbar */}
-      <div className="flex items-center gap-3 no-print">
-        <Link to="/invoices" className="text-gray-500 hover:text-gray-700 text-sm">← Zurück</Link>
-        <span className="text-gray-300">|</span>
-        <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[inv.status] || 'bg-gray-100 text-gray-600'}`}>{inv.status}</span>
-        <div className="ml-auto flex gap-2">
+      <div className="no-print space-y-2">
+        <div className="flex items-center gap-2">
+          <Link to="/invoices" className="text-gray-500 hover:text-gray-700 text-sm">← Zurück</Link>
+          <span className="text-gray-300">|</span>
+          <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColor[inv.status] || 'bg-gray-100 text-gray-600'}`}>{inv.status}</span>
+        </div>
+        <div className="flex flex-wrap gap-2">
           <select
             value={inv.status}
             onChange={e => changeStatus(e.target.value)}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
           >
             <option>Entwurf</option>
             <option>Gesendet</option>
@@ -143,7 +158,7 @@ export default function InvoiceDetail() {
           <button onClick={handlePrint} className="border border-gray-300 px-4 py-1.5 rounded-lg text-sm hover:bg-gray-50">
             Drucken / PDF
           </button>
-          <Link to={`/invoices/${id}/edit`} className="bg-brand-600 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-brand-700">
+          <Link to={`/invoices/${id}/edit`} className="bg-gray-800 text-white px-4 py-1.5 rounded-lg text-sm hover:bg-gray-900">
             Bearbeiten
           </Link>
           <button onClick={deleteInv} className="border border-red-200 text-red-600 px-4 py-1.5 rounded-lg text-sm hover:bg-red-50">

@@ -20,4 +20,4 @@ if (require('fs').existsSync(frontendDist)) {
 }
 
 const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => console.log(`MS Domino API running on port ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`Tefloor API running on port ${PORT}`));

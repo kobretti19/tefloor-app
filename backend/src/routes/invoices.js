@@ -30,8 +30,9 @@ router.get('/stats', (req, res) => {
   const total = db.prepare("SELECT COUNT(*) as c FROM invoices").get().c;
   const paid = db.prepare("SELECT COUNT(*) as c, COALESCE(SUM(total),0) as s FROM invoices WHERE status = 'Bezahlt'").get();
   const open = db.prepare("SELECT COUNT(*) as c, COALESCE(SUM(total),0) as s FROM invoices WHERE status IN ('Gesendet','Entwurf')").get();
-  const thisYear = new Date().getFullYear();
-  const revenue = db.prepare(`SELECT COALESCE(SUM(total),0) as s FROM invoices WHERE status = 'Bezahlt' AND date LIKE ?`).get(`${thisYear}%`);
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const revenue = db.prepare(`SELECT COALESCE(SUM(total),0) as s FROM invoices WHERE status = 'Bezahlt' AND date LIKE ?`).get(`${thisMonth}%`);
   res.json({ total, paid_count: paid.c, paid_sum: paid.s, open_count: open.c, open_sum: open.s, revenue_this_year: revenue.s });
 });
 

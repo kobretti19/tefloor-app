@@ -97,13 +97,13 @@ export default function InvoiceForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{isEdit ? 'Rechnung bearbeiten' : 'Neue Rechnung'}</h1>
+      <div className="flex flex-wrap items-center gap-3 justify-between">
+        <h1 className="text-xl sm:text-2xl font-bold">{isEdit ? 'Rechnung bearbeiten' : 'Neue Rechnung'}</h1>
         <div className="flex gap-3">
           <button type="button" onClick={() => navigate(-1)} className="border border-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-50">
             Abbrechen
           </button>
-          <button type="submit" disabled={saving} className="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2 rounded-lg text-sm font-medium disabled:opacity-60">
+          <button type="submit" disabled={saving} className="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg text-sm font-medium disabled:opacity-60">
             {saving ? 'Speichern…' : 'Speichern'}
           </button>
         </div>
@@ -115,14 +115,14 @@ export default function InvoiceForm() {
       <div className="bg-white rounded-xl shadow p-6 grid grid-cols-2 md:grid-cols-3 gap-4">
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">Typ</label>
-          <select value={form.type} onChange={e => setField('type', e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <select value={form.type} onChange={e => setField('type', e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500">
             <option>Rechnung</option>
             <option>Offerte</option>
           </select>
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">Status</label>
-          <select value={form.status} onChange={e => setField('status', e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <select value={form.status} onChange={e => setField('status', e.target.value)} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500">
             <option>Entwurf</option>
             <option>Gesendet</option>
             <option>Bezahlt</option>
@@ -132,22 +132,22 @@ export default function InvoiceForm() {
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">MwSt. (%)</label>
           <input type="number" step="0.1" value={form.vat_rate} onChange={e => setField('vat_rate', parseFloat(e.target.value))}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">Datum</label>
           <input type="date" required value={form.date} onChange={e => setField('date', e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">Fälligkeitsdatum</label>
           <input type="date" value={form.due_date || ''} onChange={e => setField('due_date', e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
         </div>
         <div>
           <label className="block text-xs font-medium text-gray-500 mb-1">Zahlungsbedingungen</label>
           <input type="text" value={form.payment_terms} onChange={e => setField('payment_terms', e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
         </div>
       </div>
 
@@ -159,7 +159,7 @@ export default function InvoiceForm() {
           <select
             value={form.client_id || ''}
             onChange={e => selectClient(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
           >
             <option value="">— Manuell eingeben —</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name} {c.city ? `– ${c.city}` : ''}</option>)}
@@ -169,22 +169,22 @@ export default function InvoiceForm() {
           <div className="col-span-2">
             <label className="block text-xs font-medium text-gray-500 mb-1">Name *</label>
             <input required type="text" value={form.client_name} onChange={e => setField('client_name', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
           </div>
           <div className="col-span-2">
             <label className="block text-xs font-medium text-gray-500 mb-1">Adresse</label>
             <input type="text" value={form.client_address} onChange={e => setField('client_address', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-500 mb-1">PLZ</label>
             <input type="text" value={form.client_postal_code} onChange={e => setField('client_postal_code', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
           </div>
           <div>
             <label className="block text-xs font-medium text-gray-500 mb-1">Ort</label>
             <input type="text" value={form.client_city} onChange={e => setField('client_city', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500" />
           </div>
         </div>
       </div>
@@ -212,19 +212,19 @@ export default function InvoiceForm() {
                     <td className="py-2 pr-2">
                       <input type="text" value={item.description} onChange={e => setItem(idx, 'description', e.target.value)}
                         placeholder="Beschreibung"
-                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500" />
+                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500" />
                     </td>
                     <td className="py-2 px-1">
                       <input type="number" step="0.01" value={item.quantity} onChange={e => setItem(idx, 'quantity', e.target.value)}
-                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-1 focus:ring-brand-500" />
+                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-1 focus:ring-gray-500" />
                     </td>
                     <td className="py-2 px-1">
                       <input type="text" value={item.unit} onChange={e => setItem(idx, 'unit', e.target.value)}
-                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500" />
+                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500" />
                     </td>
                     <td className="py-2 px-1">
                       <input type="number" step="0.01" value={item.unit_price} onChange={e => setItem(idx, 'unit_price', e.target.value)}
-                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-1 focus:ring-brand-500" />
+                        className="w-full border border-gray-300 rounded px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-1 focus:ring-gray-500" />
                     </td>
                     <td className="py-2 pl-1 text-right font-medium text-gray-700">
                       {fmt(lineTotal)}
@@ -239,7 +239,7 @@ export default function InvoiceForm() {
             </tbody>
           </table>
         </div>
-        <button type="button" onClick={addItem} className="text-brand-600 text-sm hover:underline">
+        <button type="button" onClick={addItem} className="text-gray-800 text-sm hover:underline">
           + Position hinzufügen
         </button>
 
@@ -264,7 +264,7 @@ export default function InvoiceForm() {
       <div className="bg-white rounded-xl shadow p-6">
         <label className="block text-xs font-medium text-gray-500 mb-2">Bemerkungen</label>
         <textarea rows={3} value={form.notes || ''} onChange={e => setField('notes', e.target.value)}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
           placeholder="Zahlungsinfos, Bankverbindung, Hinweise…" />
       </div>
 
@@ -272,7 +272,7 @@ export default function InvoiceForm() {
         <button type="button" onClick={() => navigate(-1)} className="border border-gray-300 px-4 py-2 rounded-lg text-sm hover:bg-gray-50">
           Abbrechen
         </button>
-        <button type="submit" disabled={saving} className="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2 rounded-lg text-sm font-medium disabled:opacity-60">
+        <button type="submit" disabled={saving} className="bg-gray-800 hover:bg-gray-900 text-white px-6 py-2 rounded-lg text-sm font-medium disabled:opacity-60">
           {saving ? 'Speichern…' : 'Speichern'}
         </button>
       </div>
