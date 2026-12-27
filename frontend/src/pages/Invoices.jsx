@@ -51,29 +51,58 @@ export default function Invoices() {
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 space-y-2">
+      <div className="bg-white rounded-xl shadow p-4 space-y-3">
+        {/* Search */}
         <input
           type="text"
-          placeholder="Suchen…"
+          placeholder="Suchen nach Kunde oder Nr…"
           value={filters.q}
           onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
         />
-        <div className="flex gap-2">
-          <select
-            value={filters.status}
-            onChange={e => setFilters(f => ({ ...f, status: e.target.value }))}
-            className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
-          >
-            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s || 'Alle Status'}</option>)}
-          </select>
-          <select
-            value={filters.type}
-            onChange={e => setFilters(f => ({ ...f, type: e.target.value }))}
-            className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
-          >
-            {TYPE_OPTIONS.map(t => <option key={t} value={t}>{t || 'Alle Typen'}</option>)}
-          </select>
+
+        {/* Status filter pills */}
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            { val: '',          label: 'Alle' },
+            { val: 'Entwurf',   label: '✏️ Entwurf' },
+            { val: 'Gesendet',  label: '📤 Gesendet' },
+            { val: 'Bezahlt',   label: '✓ Bezahlt' },
+            { val: 'Storniert', label: '✕ Storniert' },
+          ].map(({ val, label }) => (
+            <button
+              key={val}
+              onClick={() => setFilters(f => ({ ...f, status: val }))}
+              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                filters.status === val
+                  ? 'bg-gray-800 text-white border-gray-800'
+                  : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400 hover:text-gray-700'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Type filter pills */}
+        <div className="flex gap-1.5">
+          {[
+            { val: '',          label: 'Alle Typen' },
+            { val: 'Rechnung',  label: 'Rechnung' },
+            { val: 'Offerte',   label: 'Offerte' },
+          ].map(({ val, label }) => (
+            <button
+              key={val}
+              onClick={() => setFilters(f => ({ ...f, type: val }))}
+              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                filters.type === val
+                  ? 'bg-gray-800 text-white border-gray-800'
+                  : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400 hover:text-gray-700'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
