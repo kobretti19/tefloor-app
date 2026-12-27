@@ -79,7 +79,7 @@ if (userCount.c === 0) {
 }
 
 const defaults = {
-  company_name: 'MS Domino',
+  company_name: 'Tefloor GmbH',
   company_address: '',
   company_postal_city: '',
   company_phone: '',
