@@ -464,53 +464,43 @@ export default function InvoiceDetail() {
         </div>
 
         {/* Status stepper */}
-        <div className="flex items-center gap-1 flex-wrap">
+        <div className="flex items-center gap-0 flex-wrap">
           {STEPS.map((step, i) => {
-            const done = i < currentStepIdx;
+            const done   = i < currentStepIdx;
             const active = i === currentStepIdx;
-            const future = i > currentStepIdx;
             return (
-              <div key={step.key} className="flex items-center gap-1">
+              <div key={step.key} className="flex items-center">
                 <button
                   onClick={() => changeStatus(step.key)}
                   title={step.hint}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                    active  ? 'bg-gray-800 text-white border-gray-800 shadow-sm' :
-                    done    ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100' :
-                              'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100 hover:text-gray-600'
+                  className={`px-3 py-1 text-xs font-medium border transition-colors rounded ${
+                    active ? 'bg-gray-800 text-white border-gray-800' :
+                    done   ? 'text-gray-500 border-gray-300 hover:bg-gray-50' :
+                             'text-gray-400 border-gray-200 hover:bg-gray-50 hover:text-gray-600'
                   }`}
                 >
-                  {done && <span className="mr-1">✓</span>}
-                  {step.label}
+                  {done && '✓ '}{step.label}
                 </button>
                 {i < STEPS.length - 1 && (
-                  <span className="text-gray-300 text-xs">→</span>
+                  <span className="text-gray-300 mx-1 text-xs select-none">›</span>
                 )}
               </div>
             );
           })}
-          {/* Storniert as separate action */}
           {inv.status !== 'Storniert' && (
-            <button
-              onClick={() => changeStatus('Storniert')}
-              className="ml-2 text-xs text-red-400 hover:text-red-600 underline"
-            >
+            <button onClick={() => changeStatus('Storniert')}
+              className="ml-3 text-xs text-red-400 hover:text-red-600">
               Stornieren
             </button>
           )}
           {inv.status === 'Storniert' && (
-            <span className="ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 border border-red-200">
-              Storniert
-            </span>
+            <span className="ml-3 text-xs font-medium text-red-500 border border-red-200 px-2 py-1 rounded">Storniert</span>
           )}
-          {/* QR hint */}
           {isRechnung && inv.status === 'Gesendet' && (
-            <span className="ml-2 text-xs text-blue-500 bg-blue-50 px-2 py-1 rounded-full border border-blue-100">
-              QR-Rechnung aktiv
-            </span>
+            <span className="ml-3 text-xs text-blue-600">— QR-Rechnung aktiv</span>
           )}
         </div>
-        <p className="text-xs text-gray-400">Schritt anklicken zum Ändern — auch rückwärts möglich</p>
+        <p className="text-xs text-gray-400">Schritt anklicken zum Ändern, auch rückwärts.</p>
       </div>
 
       {/* Print content */}

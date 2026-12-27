@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 
-const STATUS_OPTIONS = ['', 'Entwurf', 'Gesendet', 'Bezahlt', 'Storniert'];
-const TYPE_OPTIONS = ['', 'Rechnung', 'Offerte'];
-
 function fmt(n) {
   return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' }).format(n || 0);
 }
 
-const STATUS_META = {
-  Entwurf:   { color: 'bg-gray-100 text-gray-600 border-gray-200',   icon: '✏️', label: 'Entwurf'   },
-  Gesendet:  { color: 'bg-blue-50 text-blue-700 border-blue-200',    icon: '📤', label: 'Gesendet'  },
-  Bezahlt:   { color: 'bg-green-50 text-green-700 border-green-200', icon: '✓',  label: 'Bezahlt'   },
-  Storniert: { color: 'bg-red-50 text-red-600 border-red-200',       icon: '✕',  label: 'Storniert' },
+const STATUS_DOT = {
+  Entwurf:   'bg-gray-400',
+  Gesendet:  'bg-blue-500',
+  Bezahlt:   'bg-green-500',
+  Storniert: 'bg-red-400',
 };
+
+const STATUS_FILTERS = ['Alle', 'Entwurf', 'Gesendet', 'Bezahlt', 'Storniert'];
+const TYPE_FILTERS   = ['Alle', 'Rechnung', 'Offerte'];
 
 export default function Invoices() {
   const [invoices, setInvoices] = useState([]);
@@ -42,120 +42,124 @@ export default function Invoices() {
     await api.put(`/invoices/${inv.id}`, { ...inv, status: newStatus });
   }
 
+  const tabCls = (active) =>
+    `pb-2 px-1 text-sm border-b-2 whitespace-nowrap transition-colors ${
+      active
+        ? 'border-gray-800 text-gray-900 font-semibold'
+        : 'border-transparent text-gray-500 hover:text-gray-700'
+    }`;
+
   return (
-    <div className="space-y-3 sm:space-y-6">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Rechnungen</h1>
-        <Link to="/invoices/new" className="bg-gray-800 hover:bg-gray-900 text-white px-5 py-2 rounded-lg text-sm font-medium">
+        <h1 className="text-xl font-semibold text-gray-800">Rechnungen</h1>
+        <Link to="/invoices/new" className="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 text-sm font-medium rounded">
           + Neue Rechnung
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow p-4 space-y-3">
+      {/* Filter bar */}
+      <div className="bg-white border border-gray-200 rounded shadow-sm">
         {/* Search */}
-        <input
-          type="text"
-          placeholder="Suchen nach Kunde oder Nr…"
-          value={filters.q}
-          onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-500"
-        />
+        <div className="px-4 pt-3 pb-2 border-b border-gray-100">
+          <input
+            type="text"
+            placeholder="Suchen nach Kunde oder Rechnungs-Nr."
+            value={filters.q}
+            onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
+            className="w-full text-sm text-gray-800 placeholder-gray-400 focus:outline-none"
+          />
+        </div>
 
-        {/* Status filter pills */}
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            { val: '',          label: 'Alle' },
-            { val: 'Entwurf',   label: '✏️ Entwurf' },
-            { val: 'Gesendet',  label: '📤 Gesendet' },
-            { val: 'Bezahlt',   label: '✓ Bezahlt' },
-            { val: 'Storniert', label: '✕ Storniert' },
-          ].map(({ val, label }) => (
+        {/* Status tabs */}
+        <div className="px-4 flex gap-4 overflow-x-auto border-b border-gray-100">
+          {STATUS_FILTERS.map(s => (
             <button
-              key={val}
-              onClick={() => setFilters(f => ({ ...f, status: val }))}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                filters.status === val
-                  ? 'bg-gray-800 text-white border-gray-800'
-                  : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400 hover:text-gray-700'
-              }`}
+              key={s}
+              onClick={() => setFilters(f => ({ ...f, status: s === 'Alle' ? '' : s }))}
+              className={tabCls(filters.status === (s === 'Alle' ? '' : s))}
             >
-              {label}
+              {s}
             </button>
           ))}
         </div>
 
-        {/* Type filter pills */}
-        <div className="flex gap-1.5">
-          {[
-            { val: '',          label: 'Alle Typen' },
-            { val: 'Rechnung',  label: 'Rechnung' },
-            { val: 'Offerte',   label: 'Offerte' },
-          ].map(({ val, label }) => (
+        {/* Type tabs */}
+        <div className="px-4 flex gap-4">
+          {TYPE_FILTERS.map(t => (
             <button
-              key={val}
-              onClick={() => setFilters(f => ({ ...f, type: val }))}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                filters.type === val
-                  ? 'bg-gray-800 text-white border-gray-800'
-                  : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400 hover:text-gray-700'
-              }`}
+              key={t}
+              onClick={() => setFilters(f => ({ ...f, type: t === 'Alle' ? '' : t }))}
+              className={tabCls(filters.type === (t === 'Alle' ? '' : t))}
             >
-              {label}
+              {t}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow overflow-hidden">
+      {/* Table */}
+      <div className="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 uppercase text-xs">
-            <tr>
-              <th className="px-4 py-3 text-left">Nr.</th>
-              <th className="px-4 py-3 text-left hidden sm:table-cell">Typ</th>
-              <th className="px-4 py-3 text-left">Kunde</th>
-              <th className="px-4 py-3 text-left hidden md:table-cell">Datum</th>
-              <th className="px-4 py-3 text-right">Betrag</th>
-              <th className="px-4 py-3 text-left">Status</th>
-              <th className="px-4 py-3 hidden sm:table-cell"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {invoices.map(inv => (
-              <tr key={inv.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3">
-                  <Link to={`/invoices/${inv.id}`} className="text-gray-800 hover:underline font-medium text-xs">
-                    {inv.invoice_number}
-                  </Link>
-                </td>
-                <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">{inv.type}</td>
-                <td className="px-4 py-3 font-medium">{inv.client_name}</td>
-                <td className="px-4 py-3 text-gray-500 hidden md:table-cell">{inv.date}</td>
-                <td className="px-4 py-3 text-right font-medium">{fmt(inv.total)}</td>
-                <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
-                  <select
-                    value={inv.status}
-                    onChange={e => changeStatus(inv, e.target.value)}
-                    className={`px-2 py-1 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-gray-400 ${STATUS_META[inv.status]?.color || 'bg-gray-100 text-gray-600 border-gray-200'}`}
-                  >
-                    {Object.entries(STATUS_META).map(([key, m]) => (
-                      <option key={key} value={key}>{m.icon} {m.label}</option>
-                    ))}
-                  </select>
-                </td>
-                <td className="px-4 py-3 hidden sm:table-cell">
-                  <div className="flex gap-3 justify-end">
-                    <button onClick={() => navigate(`/invoices/${inv.id}/edit`)} className="text-gray-400 hover:text-gray-800 text-xs">Bearbeiten</button>
-                    <button onClick={() => deleteInv(inv.id, inv.invoice_number)} className="text-gray-400 hover:text-red-600 text-xs">Löschen</button>
-                  </div>
-                </td>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wide">
+                <th className="px-4 py-3 text-left font-medium">Nr.</th>
+                <th className="px-4 py-3 text-left font-medium hidden sm:table-cell">Typ</th>
+                <th className="px-4 py-3 text-left font-medium">Kunde</th>
+                <th className="px-4 py-3 text-left font-medium hidden md:table-cell">Datum</th>
+                <th className="px-4 py-3 text-right font-medium">Betrag</th>
+                <th className="px-4 py-3 text-left font-medium">Status</th>
+                <th className="px-4 py-3 hidden sm:table-cell"></th>
               </tr>
-            ))}
-            {invoices.length === 0 && (
-              <tr><td colSpan={7} className="px-6 py-10 text-center text-gray-400">Keine Rechnungen gefunden</td></tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {invoices.map((inv, idx) => (
+                <tr
+                  key={inv.id}
+                  className={`border-b border-gray-100 hover:bg-gray-50 ${idx % 2 === 0 ? '' : 'bg-gray-50/40'}`}
+                >
+                  <td className="px-4 py-3">
+                    <Link to={`/invoices/${inv.id}`} className="text-gray-800 hover:underline font-medium text-xs">
+                      {inv.invoice_number}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3 text-gray-500 hidden sm:table-cell">{inv.type}</td>
+                  <td className="px-4 py-3 text-gray-800 font-medium">{inv.client_name}</td>
+                  <td className="px-4 py-3 text-gray-500 hidden md:table-cell">{inv.date}</td>
+                  <td className="px-4 py-3 text-right font-medium text-gray-800">{fmt(inv.total)}</td>
+                  <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
+                    <div className="flex items-center gap-1.5">
+                      <span className={`w-2 h-2 rounded-full flex-shrink-0 ${STATUS_DOT[inv.status] || 'bg-gray-400'}`}></span>
+                      <select
+                        value={inv.status}
+                        onChange={e => changeStatus(inv, e.target.value)}
+                        className="text-xs text-gray-700 bg-transparent border-0 cursor-pointer focus:outline-none pr-1 -ml-0.5"
+                      >
+                        <option value="Entwurf">Entwurf</option>
+                        <option value="Gesendet">Gesendet</option>
+                        <option value="Bezahlt">Bezahlt</option>
+                        <option value="Storniert">Storniert</option>
+                      </select>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 hidden sm:table-cell">
+                    <div className="flex gap-3 justify-end">
+                      <button onClick={() => navigate(`/invoices/${inv.id}/edit`)} className="text-gray-400 hover:text-gray-700 text-xs">Bearbeiten</button>
+                      <button onClick={() => deleteInv(inv.id, inv.invoice_number)} className="text-gray-400 hover:text-red-600 text-xs">Löschen</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {invoices.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-6 py-12 text-center text-gray-400 text-sm">
+                    Keine Einträge gefunden
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
