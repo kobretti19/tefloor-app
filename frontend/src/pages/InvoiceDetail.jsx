@@ -429,29 +429,38 @@ export default function InvoiceDetail() {
     <div className="space-y-4">
       {/* Toolbar */}
       <div className="no-print bg-white rounded-xl shadow p-4 space-y-3">
-        {/* Back + actions row */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/invoices" className="text-gray-500 hover:text-gray-700 text-sm">← Zurück</Link>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={handlePrint} className="border border-gray-300 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-50">
-              Drucken
-            </button>
-            <button
-              onClick={downloadPDF}
-              disabled={downloading}
-              className="border border-gray-300 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-60 flex items-center gap-1.5"
-            >
-              {downloading
-                ? <><span className="inline-block w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span> PDF…</>
-                : <>↓ PDF</>}
-            </button>
-            <Link to={`/invoices/${id}/edit`} className="bg-gray-800 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-gray-900">
-              Bearbeiten
-            </Link>
-            <button onClick={deleteInv} className="border border-red-200 text-red-600 px-3 py-1.5 rounded-lg text-sm hover:bg-red-50">
-              Löschen
-            </button>
-          </div>
+        {/* Back */}
+        <Link to="/invoices" className="text-gray-500 hover:text-gray-700 text-sm">← Zurück</Link>
+
+        {/* Action buttons — 2-col grid on mobile, row on desktop */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+          <button
+            onClick={handlePrint}
+            className="border border-gray-300 px-4 py-3 sm:py-1.5 rounded-lg text-sm font-medium hover:bg-gray-50 text-center"
+          >
+            Drucken
+          </button>
+          <button
+            onClick={downloadPDF}
+            disabled={downloading}
+            className="border border-gray-300 px-4 py-3 sm:py-1.5 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-60 flex items-center justify-center gap-1.5"
+          >
+            {downloading
+              ? <><span className="inline-block w-3 h-3 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></span> PDF…</>
+              : <>↓ PDF</>}
+          </button>
+          <Link
+            to={`/invoices/${id}/edit`}
+            className="bg-gray-800 text-white px-4 py-3 sm:py-1.5 rounded-lg text-sm font-medium hover:bg-gray-900 text-center"
+          >
+            Bearbeiten
+          </Link>
+          <button
+            onClick={deleteInv}
+            className="border border-red-200 text-red-500 px-4 py-3 sm:py-1.5 rounded-lg text-sm font-medium hover:bg-red-50 text-center"
+          >
+            Löschen
+          </button>
         </div>
 
         {/* Status stepper */}
