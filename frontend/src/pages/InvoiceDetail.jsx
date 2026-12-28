@@ -109,9 +109,9 @@ function SwissQRBill({ inv, settings }) {
         <div className="p-1.5 flex-1" style={{ fontSize: 10 }}>
           <p className="font-bold text-sm mb-1">Zahlteil</p>
 
-          <div className="flex gap-4">
+          <div className="flex gap-6">
             {/* QR code */}
-            <div className="flex-shrink-0">
+            <div className="flex-shrink-0 p-2">
               <QRCodeSVG
                 value={qrData}
                 size={118}
